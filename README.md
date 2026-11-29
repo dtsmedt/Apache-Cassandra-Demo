@@ -24,7 +24,7 @@ cd Apache-Cassandra-Demo
 docker compose up -d
 ```
 
-The nodes start one after another, so the first start takes a few minutes. Check
+The nodes start one after another, so a cold start takes a few minutes. Check
 progress with:
 
 ```bash
@@ -88,11 +88,16 @@ This removes the containers and all data. Run `docker compose up -d` to start fr
 |---|---|
 | A container exits with code 137 | Out of memory. Raise Docker's RAM allocation. |
 | `cass2` or `cass3` never starts | The previous node is not healthy yet. Run `docker logs cass1`. |
+| `Bind for 0.0.0.0:9042 failed: port is already allocated` | Stop any local Cassandra, or change the mapping in `docker-compose.yml` to `9043:9042`. |
 | `cqlsh` says connection refused | The node is still starting. Wait until `docker compose ps` shows `healthy`. |
 | Datacenter shows `datacenter1` instead of `dc1` | The snitch setting did not apply. Reset with `docker compose down -v` and start again. |
 
 ## Files
 
 - `docker-compose.yml`: the 3-node cluster definition.
+- `demo.cql`: resets and loads the demo keyspace, the two movie-ratings tables and sample data. Run it with
+  `docker exec -i cass1 cqlsh < demo.cql`. It drops any existing `demo` keyspace first,
+  including the one from the smoke test above.
+- `DEMO.md`: the step-by-step script for demo.
+- `RUNBOOK.md`: pre-demo checklist, reset steps, and fixes for common failures.
 - `README.md`: this file.
-- More still need to be added for the full demo
