@@ -95,8 +95,8 @@ This removes the containers and all data. Run `docker compose up -d` to start fr
 ## Files
 
 - `docker-compose.yml`: the 3-node cluster definition.
-- `demo.cql`: resets and loads the demo keyspace, the two movie-ratings tables and sample data. Run it with
-  `docker exec -i cass1 cqlsh < demo.cql`. It drops any existing `demo` keyspace first,
+- `demo.cql`: resets and loads the demo keyspace, the two movie-ratings tables and sample data. Run it with Linux:
+  `docker exec -i cass1 cqlsh < demo.cql` or Powershell: `docker cp demo.cql cass1:/tmp/demo.cql` `docker exec -i cass1 cqlsh -f /tmp/demo.cql`. It drops any existing `demo` keyspace first,
   including the one from the smoke test above.
 - `DEMO.md`: the step-by-step script for demo.
 - `RUNBOOK.md`: pre-demo checklist, reset steps, and fixes for common failures.
