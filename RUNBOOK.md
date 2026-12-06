@@ -1,7 +1,7 @@
 # Runbook
 
-Notes for running and recovering the Cassandra demo. The demo itself is in
-`DEMO.md`. Setup basics are in `README.md`.
+Operational notes for running and recovering the Cassandra demo. The steps themselves
+are in `DEMO_SCRIPT.md`. Setup basics are in `README.md`.
 
 ## Before presenting
 - Close heavy apps. Check Docker has 6 GB (Settings > Resources).
@@ -11,19 +11,39 @@ Notes for running and recovering the Cassandra demo. The demo itself is in
 - Open Terminal A (`docker exec -it cass1 cqlsh`) and Terminal B.
 - Run `DROP KEYSPACE IF EXISTS demo;` in Terminal A so the live demo starts from nothing.
 
+### Before each take
+- [ ] Open Terminal A (`docker exec -it cass1 cqlsh`) and Terminal B (shell in the repo folder).
+- [ ] Increase the terminal font size.
+- [ ] Put the cluster in the **starting state** for the section being recorded (next table).
+- [ ] Make sure all three nodes are `UN` unless the section starts with a node already down.
+
+### Starting state for each recording
+
+| Section | Starting state |
+|---|---|
+| 2. Setup, and 3a–3c (Dawson) | Cluster up, three `UN`. Run `DROP KEYSPACE IF EXISTS demo;` in Terminal A so the demo starts from nothing |
+| 3d–3f (Tyler) | Three `UN`. `demo` keyspace holds the four ratings from 3b. Terminal A in `cqlsh` with `USE demo;` active |
+| 4. What can go wrong (Will T.) | `cass2` and `cass3` just started (or still restarting), Terminal A at `CONSISTENCY ONE`, `demo` keyspace loaded, including the user 5 rating from 3e |
+
+To get Tyler's starting state, paste the 3a and 3b blocks from `DEMO_SCRIPT.md` before recording.
+Loading `demo.cql` also works, but it adds extra rows (movie 101 would have users 1, 2, 4 and then 5),
+so the "three rows" in 3e and the five-star list in 4a will not match what is on screen. Say so
+in the narration, or paste the blocks instead.
+
 ## Reset between runs
 
 Fast reset (keeps the cluster running):
 
 ```bash
-docker start cass2 cass3 # if the demo stopped them
+docker start cass2 cass3          # if the take stopped them
 docker exec cass1 nodetool status # wait for three UN
 ```
 
-In `cqlsh`, run `CONSISTENCY QUORUM;` to restore the default for the next run, then
-`DROP KEYSPACE IF EXISTS demo;` (or load `demo.cql`, which drops it itself).
+In `cqlsh`, run `CONSISTENCY QUORUM;` to restore the default for the next take, then
+`DROP KEYSPACE IF EXISTS demo;` and reload the starting state. Do not simply rerun the 3e inserts
+on the same keyspace: user 5's rating already exists, so no new row would appear on screen.
 
-Full reset (wipes all data and keyspaces):
+Full reset (a few minutes, wipes everything):
 
 ```bash
 docker compose down -v
@@ -32,7 +52,7 @@ docker compose up -d
 
 ## Failure scenarios
 
-### Planned (shown during the demo)
+### Planned (shown in the demo)
 
 | Scenario | What you see | Why | Fix |
 |---|---|---|---|
@@ -52,6 +72,8 @@ docker compose up -d
 | `cqlsh` connection refused | Node still starting | Wait for `docker compose ps` to show `healthy` |
 | Query returns a timeout instead of `Unavailable` right after `docker stop` | Failure detector hasn't marked the node down yet | Run `nodetool status` and wait for `DN`, then repeat the query |
 | Error about an unrecognized strategy option when creating the keyspace | Datacenter isn't named `dc1` (snitch not applied) | `docker compose down -v`, check `CASSANDRA_ENDPOINT_SNITCH` and `CASSANDRA_DC`, start again |
+| `docker compose up -d` says it cannot connect to the Docker API or daemon | Docker Desktop is not running | Open Docker Desktop, wait until it reports the engine is running, then rerun the command |
+| PowerShell rejects `cqlsh < demo.cql` | PowerShell has no `<` input redirection | Use `docker cp` and `cqlsh -f` (see the reference table) |
 | Keyspace `demo` already exists | Left over from the smoke test or a rehearsal | Run `DROP KEYSPACE IF EXISTS demo;` or load `demo.cql` |
 | Node shows `UJ` for a long time | Still joining, or a bootstrap race | Wait a few minutes. If it stays, `docker compose down -v` and start again |
 | Apple Silicon or ARM errors | Image platform mismatch | Check `docker logs`. The official image publishes ARM builds, so a restart or re-pull usually fixes it |
@@ -63,7 +85,8 @@ docker compose up -d
 | Cluster status | `docker exec cass1 nodetool status` |
 | Which nodes hold a row | `docker exec cass1 nodetool getendpoints demo ratings_by_movie 101` |
 | CQL shell | `docker exec -it cass1 cqlsh` |
-| Load the demo data | `docker exec -i cass1 cqlsh < demo.cql` |
+| Load the demo data (Linux/Mac) | `docker exec -i cass1 cqlsh < demo.cql` |
+| Load the demo data (PowerShell) | `docker cp demo.cql cass1:/tmp/demo.cql`, then `docker exec -i cass1 cqlsh -f /tmp/demo.cql` |
 | Node logs | `docker logs cass1` |
 | Stop or start a node | `docker stop cass3` / `docker start cass3` |
 | Repair after an outage | `docker exec cass1 nodetool repair demo` |

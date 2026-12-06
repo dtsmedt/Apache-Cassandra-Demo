@@ -90,14 +90,18 @@ This removes the containers and all data. Run `docker compose up -d` to start fr
 | `cass2` or `cass3` never starts | The previous node is not healthy yet. Run `docker logs cass1`. |
 | `Bind for 0.0.0.0:9042 failed: port is already allocated` | Stop any local Cassandra, or change the mapping in `docker-compose.yml` to `9043:9042`. |
 | `cqlsh` says connection refused | The node is still starting. Wait until `docker compose ps` shows `healthy`. |
+| `docker compose up -d` fails with "failed to connect to the docker API" (Windows) or cannot connect to the Docker daemon | Docker Desktop is not running. Open it, wait until it reports the engine is running, and run the command again. |
 | Datacenter shows `datacenter1` instead of `dc1` | The snitch setting did not apply. Reset with `docker compose down -v` and start again. |
 
 ## Files
 
 - `docker-compose.yml`: the 3-node cluster definition.
-- `demo.cql`: resets and loads the demo keyspace, the two movie-ratings tables and sample data. Run it with Linux:
-  `docker exec -i cass1 cqlsh < demo.cql` or Powershell: `docker cp demo.cql cass1:/tmp/demo.cql` `docker exec -i cass1 cqlsh -f /tmp/demo.cql`. It drops any existing `demo` keyspace first,
+- `demo.cql`: resets and loads the demo keyspace, the two movie-ratings tables and sample data. Run it with:
+  Linux/Mac: `docker exec -i cass1 cqlsh < demo.cql`
+  PowerShell (no `<` redirection): `docker cp demo.cql cass1:/tmp/demo.cql`, then
+  `docker exec -i cass1 cqlsh -f /tmp/demo.cql`.
+  It drops any existing `demo` keyspace first,
   including the one from the smoke test above.
-- `DEMO.md`: the step-by-step script for demo.
-- `RUNBOOK.md`: pre-demo checklist, reset steps, and fixes for common failures.
+- `DEMO_SCRIPT.md`: the step-by-step demo script, with who presents each section.
+- `RUNBOOK.md`: recording checklist, reset steps, and fixes for common failures.
 - `README.md`: this file.
