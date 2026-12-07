@@ -1,34 +1,15 @@
 # Runbook
 
 Operational notes for running and recovering the Cassandra demo. The steps themselves
-are in `DEMO_SCRIPT.md`. Setup basics are in `README.md`.
+are in `DEMO.md`. Setup basics are in `README.md`.
 
-## Before presenting
+## Before Running
 - Close heavy apps. Check Docker has 6 GB (Settings > Resources).
 - `docker compose up -d` and wait for `healthy`.
 - `docker exec cass1 nodetool status` shows three `UN` nodes in `dc1`.
 - Load the data once as a dry run: `docker exec -i cass1 cqlsh < demo.cql`.
 - Open Terminal A (`docker exec -it cass1 cqlsh`) and Terminal B.
-- Run `DROP KEYSPACE IF EXISTS demo;` in Terminal A so the live demo starts from nothing.
-
-### Before each take
-- [ ] Open Terminal A (`docker exec -it cass1 cqlsh`) and Terminal B (shell in the repo folder).
-- [ ] Increase the terminal font size.
-- [ ] Put the cluster in the **starting state** for the section being recorded (next table).
-- [ ] Make sure all three nodes are `UN` unless the section starts with a node already down.
-
-### Starting state for each recording
-
-| Section | Starting state |
-|---|---|
-| 2. Setup, and 3a–3c (Dawson) | Cluster up, three `UN`. Run `DROP KEYSPACE IF EXISTS demo;` in Terminal A so the demo starts from nothing |
-| 3d–3f (Tyler) | Three `UN`. `demo` keyspace holds the four ratings from 3b. Terminal A in `cqlsh` with `USE demo;` active |
-| 4. What can go wrong (Will T.) | `cass2` and `cass3` just started (or still restarting), Terminal A at `CONSISTENCY ONE`, `demo` keyspace loaded, including the user 5 rating from 3e |
-
-To get Tyler's starting state, paste the 3a and 3b blocks from `DEMO_SCRIPT.md` before recording.
-Loading `demo.cql` also works, but it adds extra rows (movie 101 would have users 1, 2, 4 and then 5),
-so the "three rows" in 3e and the five-star list in 4a will not match what is on screen. Say so
-in the narration, or paste the blocks instead.
+- Run `DROP KEYSPACE IF EXISTS demo;` in Terminal A so the demo starts from nothing.
 
 ## Reset between runs
 
